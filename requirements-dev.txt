@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8.0
+scikit-learn>=1.3   # only for scripts/build_metr_data.py
+pyyaml>=6.0         # only for scripts/build_metr_data.py

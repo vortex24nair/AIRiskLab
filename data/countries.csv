@@ -1,0 +1,26 @@
+country,iso3,region,tortoise_score_2024,tortoise_rank_2024,private_ai_investment_2024_bn,notes
+United States,USA,North America,100,1,109.08,"AI Index 2025: 40 notable models in 2024; ~75% of global GPU cluster performance (Epoch AI, May 2025)"
+China,CHN,East Asia,54,2,9.29,"AI Index 2025: 15 notable models in 2024; ~15% of global GPU cluster performance (Epoch AI, May 2025)"
+Singapore,SGP,Southeast Asia,32,3,,
+United Kingdom,GBR,Europe,30,4,4.52,
+France,FRA,Europe,28,5,2.62,
+Germany,DEU,Europe,27,6,1.97,
+South Korea,KOR,East Asia,27,6,1.33,
+Israel,ISR,Middle East,26,8,1.36,
+Canada,CAN,North America,26,8,2.89,
+India,IND,South Asia,24,10,1.16,
+Saudi Arabia,SAU,Middle East,20,11,,
+Netherlands,NLD,Europe,20,11,1.09,
+Switzerland,CHE,Europe,20,11,,
+Japan,JPN,East Asia,20,11,0.93,
+Finland,FIN,Europe,19,15,,
+Spain,ESP,Europe,18,17,,
+Australia,AUS,Oceania,18,17,,
+United Arab Emirates,ARE,Middle East,17,19,1.77,
+Sweden,SWE,Europe,16,21,4.34,"2024 investment figure inflated by a small number of large deals"
+Italy,ITA,Europe,16,21,0.86,
+Taiwan,TWN,East Asia,16,21,,"Hosts most leading-edge AI chip manufacturing"
+Norway,NOR,Europe,16,21,,
+Austria,AUT,Europe,13,28,1.51,
+Brazil,BRA,South America,12,30,,
+Russia,RUS,Europe/Asia,,,,"Not ranked in Tortoise 2024 or the AI Index top-15 investment list; capability score is an estimate"
