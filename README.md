@@ -320,8 +320,7 @@ where:
 Each pair of holders adds conflict risk $\chi \kappa_i \kappa_j$, multiplied by the regime factor while a regime holds.
 The annual probability of catastrophe in a future is
 
-$$
-p_{\text{cat}}(t) = 1 - \prod_i (1 - \pi_i) \prod_{i \lt j} (1 - \chi \kappa_i \kappa_j)
+$$p_{\text{cat}}(t) = 1 - \prod_i (1 - \pi_i) \prod_{i \lt j} (1 - \chi \kappa_i \kappa_j)
 $$
 
 A catastrophe ends that future. It is attributed to one country with probability proportional to that country's
