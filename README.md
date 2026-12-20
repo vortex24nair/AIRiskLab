@@ -618,6 +618,8 @@ sidebar, the assumptions table and the JSON export automatically. Then use it in
 
 ---
 
+Model and UI was built using assistance from Claude Opus 5.5
+
 ## License
 
 Code: MIT (see `LICENSE`). The data in `data/` is compiled or derived from the third-party sources listed above and
