@@ -168,8 +168,8 @@ $$
 The median lag converts to an annual detection probability:
 
 $$
-\tilde L(v) = \max(e^{\alpha_0 + \alpha_1 v} - 0.5,\; 0.5), \qquad
-d_0(v) = 1 - \exp\!\left(-\frac{\ln 2}{\tilde L(v)} \cdot m_{\text{detect}}\right)
+\tilde L(v) = \max(e^{\alpha_0 + \alpha_1 v} - 0.5,  0.5), \qquad
+d_0(v) = 1 - \exp\left(-\frac{\ln 2}{\tilde L(v)} \cdot m_{\text{detect}}\right)
 $$
 
 Here $m_{\text{detect}}$ is the *AI detectability multiplier*. All three models are refitted on 400 bootstrap
@@ -189,7 +189,7 @@ yearly factor applied to the hazard is:
 $$
 f(t) = \underbrace{\big[c \cdot h(t) + (1-c)\big]}_{\text{chip tracking}} \cdot
 \underbrace{e^{-\epsilon t}}_{\text{algorithmic erosion}} \cdot \underbrace{\rho}_{\text{regulation only}},
-\qquad h(t) = 1 + (H-1)\min\!\left(1, \tfrac{t}{T_H}\right)
+\qquad h(t) = 1 + (H-1)\min\left(1, \tfrac{t}{T_H}\right)
 $$
 
 where:
@@ -248,7 +248,7 @@ $$
 $$
 
 *Step 3: time to the threshold.* With threshold $\Theta$ in hours (`metr_threshold_hours`), the number of doublings
-still needed from today is $D = \log_2(60\,\Theta) - (a + b\,t_{\text{now}})$. Then
+still needed from today is $D = \log_2(60 \Theta) - (a + b t_{\text{now}})$. Then
 
 $$
 Y = \frac{D}{b} \quad \text{(trend continues)}, \qquad
@@ -260,7 +260,7 @@ where $s$ is `trend_slowdown`.
 Followers lag by `follower_lag_years` $L$, scaled by capability, so country $i$'s progress per year in an open race is
 
 $$
-r_i = \frac{1}{Y + (1 - \kappa_i)\, L}
+r_i = \frac{1}{Y + (1 - \kappa_i)  L}
 $$
 
 Progress $P_i$ starts at 0 and dangerous AI is reached at $P_i \ge 1$.
@@ -291,11 +291,11 @@ Each year, in each future where a regime still holds, four things can happen.
    - *Game-theoretic:* each compliant country decides on its own, with a quantal-response best reply:
 
 $$
-P(\text{cheat}_i) = p_{\max}\, \sigma\!\left(\frac{G\,\phi\, w_i - d(t)\,\Pi - F}{\tau}\right)
+P(\text{cheat}_i) = p_{\max}  \sigma\left(\frac{G \phi  w_i - d(t) \Pi - F}{\tau}\right)
 $$
 
    where $G$ is the gain from cheating, $\Pi$ the penalty if caught, $F$ the fear of catastrophe and $\tau$ the
-   decision noise. Cheating is the rational best response when $G\phi w_i > d\,\Pi + F$; the phase diagram plots this
+   decision noise. Cheating is the rational best response when $G\phi w_i > d \Pi + F$; the phase diagram plots this
    boundary.
 2. **Open defection.** The regime collapses with the fitted open-defection probability.
 3. **Detection.** Each active covert program is caught with probability $d(t)$.
@@ -307,7 +307,7 @@ $$
 Once country $i$ holds dangerous AI ($P_i \ge 1$), its annual catastrophe risk is
 
 $$
-\pi_i = \beta\, \kappa_i^{\gamma}\, \mu_i \,(1 - \delta\,\mathbb 1[n_{\text{dang}} \ge 2])
+\pi_i = \beta  \kappa_i^{\gamma}  \mu_i  (1 - \delta \mathbb 1[n_{\text{dang}} \ge 2])
 $$
 
 where:
@@ -317,11 +317,11 @@ where:
 - $\delta$ is the *defensive AI effectiveness*. It applies when at least one other country also holds dangerous AI and
   can counter it, which is the "AI to counter AI" argument.
 
-Each pair of holders adds conflict risk $\chi\,\kappa_i \kappa_j$, multiplied by the regime factor while a regime holds.
+Each pair of holders adds conflict risk $\chi \kappa_i \kappa_j$, multiplied by the regime factor while a regime holds.
 The annual probability of catastrophe in a future is
 
 $$
-p_{\text{cat}}(t) = 1 - \prod_i (1 - \pi_i) \prod_{i<j} (1 - \chi \kappa_i \kappa_j)
+p_{\text{cat}}(t) = 1 - \prod_i (1 - \pi_i) \prod_{i \lt j} (1 - \chi \kappa_i \kappa_j)
 $$
 
 A catastrophe ends that future. It is attributed to one country with probability proportional to that country's
@@ -332,7 +332,7 @@ contribution, $\pi_i$ plus half of its pairwise terms; this drives the map's "ca
 For each domain $x \in$ {economy, health, science}, the share of potential benefit realized in year $t$ is
 
 $$
-B_x(t) = \nu_x \cdot \min\!\left(1, \tfrac{t}{T_n}\right) \cdot S(t) + (1 - \nu_x)\cdot \Phi(t)
+B_x(t) = \nu_x \cdot \min\left(1, \tfrac{t}{T_n}\right) \cdot S(t) + (1 - \nu_x)\cdot \Phi(t)
 $$
 
 where:
@@ -351,7 +351,7 @@ Potentials:
 - **Health:** `health_savings_bn` per year, US-equivalent. Sahni et al. estimate $200–360bn using today's technologies.
 - **Science:** an index, because no credible dollar estimate exists.
 
-Totals are discounted at rate $r$: $\text{PV} = \sum_t B(t)\, V\, (1+r)^{-(t-1)}$.
+Totals are discounted at rate $r$: $\text{PV} = \sum_t B(t)  V  (1+r)^{-(t-1)}$.
 
 **Price of safety.** For two policies $a$ and $b$, the cost of safety is
 
@@ -618,10 +618,10 @@ sidebar, the assumptions table and the JSON export automatically. Then use it in
 
 ---
 
-Model and UI was built using assistance from Claude Opus 5.5
-
 ## License
 
 Code: MIT (see `LICENSE`). The data in `data/` is compiled or derived from the third-party sources listed above and
 remains subject to their owners' terms. In particular, the METR-derived files come from METR's public repository;
 credit METR when you reuse them.
+
+Model and UI was built using assistance from Claude Opus 5.5
