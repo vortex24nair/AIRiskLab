@@ -53,7 +53,7 @@ policy ends in catastrophe.
 Requires **Python 3.10 or newer**.
 
 ```bash
-git clone https://github.com/<vortex24nair>/ai-risk-lab.git
+git clone https://github.com/vortex24nair/ai-risk-lab.git
 cd ai-risk-lab
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
