@@ -54,7 +54,7 @@ Requires **Python 3.10 or newer**.
 
 ```bash
 git clone https://github.com/vortex24nair/AIRiskLab.git
-cd ai-risk-lab
+cd AIRiskLab
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
