@@ -14,6 +14,7 @@ import streamlit as st
 
 from model.benefits import DOMAINS, benefit_summary
 from model.capability import T_NOW, THRESHOLD_LABELS, THRESHOLD_OPTIONS, WINDOWS, trend_summary
+from model.explanations import PARAM_DETAILS, PRESET_DETAILS
 from model.data import (DATA_PATH, annual_prob_from_poisson, coef_table, fit_models, load_treaties,
                         median_detection_lag)
 from model.game_theory import defect_prob, phase_grid, threshold_gain
@@ -53,7 +54,7 @@ SEQ_SCALE = [[i / (len(PAL["seq"]) - 1), c] for i, c in enumerate(PAL["seq"])]
 
 st.markdown(f"""
 <style>
-.block-container {{ padding-top: 2.2rem; max-width: 1400px; }}
+.block-container {{ padding-top: 4.75rem; max-width: 1400px; }}
 .masthead {{ border-bottom: 1px solid {PAL["border"]}; padding-bottom: .9rem; margin-bottom: 1.2rem; }}
 .masthead .eyebrow {{ font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: {PAL["muted"]}; }}
 .masthead h1 {{ font-family: "Source Serif 4", "Source Serif Pro", Georgia, serif; font-weight: 600; font-size: 2.1rem;
@@ -142,6 +143,11 @@ def reset_all():
     st.session_state["preset"] = "Balanced baseline"
 
 
+def load_preset(name):
+    st.session_state["preset"] = name
+    apply_preset()
+
+
 def apply_preset():
     over = PRESETS[st.session_state["preset"]]
     for k, v in defaults.items():
@@ -152,13 +158,15 @@ with st.sidebar:
     st.markdown("### Model settings")
     st.selectbox("Scenario preset", list(PRESETS), key="preset", on_change=apply_preset,
                  help="Loads a coherent set of assumptions. You can tweak anything afterwards.")
+    st.caption(PRESET_DETAILS[st.session_state["preset"]]["summary"] +
+               " Full explanations of every preset and setting are in the **Guide** tab.")
     defection_model = st.radio("How do countries decide to cheat?", list(DEFECTION_MODELS),
                                format_func=DEFECTION_MODELS.get, key="defection_model")
     uncertainty = st.toggle("Propagate data uncertainty", value=True,
                             help="Each Monte Carlo run draws a different bootstrap fit of the historical data, "
                                  "so the small sample size shows up in the results.")
     st.markdown(":green-badge[Data] fitted to records  \n:orange-badge[Mixed] history plus judgement  \n:red-badge[Assumption] set by you")
-    st.caption("Light or dark theme: ⋮ menu → Settings.")
+    st.caption("Hover the ? next to a setting for a summary, or open the Guide tab for a full explanation. Light or dark theme: ⋮ menu → Settings.")
     for g in GROUPS:
         if g == "Game theory" and defection_model != "game":
             continue
@@ -253,9 +261,9 @@ for col, sc in zip(cols, SCENARIOS):
          SC_COLOR[sc])
 st.write("")
 
-tabs = st.tabs(["Overview", "Trade-offs", "World map", "Countries", "Regimes", "Capability trend",
+tabs = st.tabs(["Overview", "Guide", "Trade-offs", "World map", "Countries", "Regimes", "Capability trend",
                 "Race dynamics", "Game theory", "Sensitivity", "Treaty data", "Assumptions & sources"])
-T_OVER, T_TRADE, T_MAP, T_COUNTRY, T_REGIME, T_CAP, T_RACE, T_GAME, T_SENS, T_HIST, T_ASSUME = tabs
+T_OVER, T_GUIDE, T_TRADE, T_MAP, T_COUNTRY, T_REGIME, T_CAP, T_RACE, T_GAME, T_SENS, T_HIST, T_ASSUME = tabs
 
 # ---------------------------------------------------------------------------
 # Overview
@@ -301,6 +309,72 @@ with T_OVER:
         f'<span class="pill">Detection, year 1 → {H}: ban {pct(ban["detect_curve"][0])} → {pct(ban["detect_curve"][-1])}, '
         f'regulation {pct(reg["detect_curve"][0])} → {pct(reg["detect_curve"][-1])}</span>'
         f'<span class="pill">Cheating model: {DEFECTION_MODELS[defection_model]}</span>', unsafe_allow_html=True)
+
+# ---------------------------------------------------------------------------
+# Guide: every preset and every setting explained
+# ---------------------------------------------------------------------------
+def _fmt_val(name, v):
+    if name == "capability_source":
+        return {"manual": "Manual", "metr": "Fitted to METR data"}.get(v, v)
+    if name == "metr_window":
+        return WINDOWS[v][0] if v in WINDOWS else v
+    if name == "metr_threshold_hours":
+        return THRESHOLD_LABELS.get(v, f"{v:g} h")
+    if isinstance(v, bool):
+        return "On" if v else "Off"
+    if isinstance(v, float):
+        return f"{v:g}"
+    return str(v)
+
+
+with T_GUIDE:
+    st.markdown("Plain-language explanations of every **scenario preset** and every **setting** in the sidebar: what it "
+                "represents, how the simulation uses it, what low and high values mean, and where the default comes from. "
+                "The full equations are in the README.")
+    g1, g2 = st.tabs(["Scenario presets", "Settings, one by one"])
+    with g1:
+        st.markdown(f"The active preset is **{st.session_state['preset']}**. Loading a preset resets every setting to its "
+                    "default and then applies the preset's changes.")
+        for name, over in PRESETS.items():
+            info = PRESET_DETAILS[name]
+            active = " (active)" if name == st.session_state["preset"] else ""
+            with st.expander(f"{name}{active}", expanded=bool(active)):
+                st.markdown(f"**{info['summary']}**")
+                st.markdown(" ".join(info["detail"].split()))
+                st.markdown(f"*What to look for:* {info['look_for']}")
+                if over:
+                    st.dataframe(pd.DataFrame([{"Setting": PARAM_FIELDS[k].metadata["label"],
+                                                "Default": _fmt_val(k, defaults[k]), "This preset": _fmt_val(k, v)}
+                                               for k, v in over.items()]), width="stretch", hide_index=True)
+                else:
+                    st.caption("Changes nothing: every setting stays at its default.")
+                st.button("Load this preset", key=f"load_{name}", on_click=load_preset, args=(name,),
+                          disabled=bool(active))
+    with g2:
+        q = st.text_input("Search settings", placeholder="e.g. smuggling, defense, threshold", key="guide_search")
+        st.markdown(":green-badge[Data] fitted to records · :orange-badge[Mixed] history plus judgement · "
+                    ":red-badge[Assumption] set by you")
+        for grp in GROUPS:
+            pnames = [n for n, f in PARAM_FIELDS.items() if f.metadata["group"] == grp]
+            if q:
+                ql = q.lower()
+                pnames = [n for n in pnames if ql in (PARAM_FIELDS[n].metadata["label"] + " " + n + " " +
+                                                    " ".join(PARAM_DETAILS[n].values())).lower()]
+            if not pnames:
+                continue
+            st.markdown(f"#### {grp}")
+            for n in pnames:
+                m, d = PARAM_FIELDS[n].metadata, PARAM_DETAILS[n]
+                cur = getattr(p, n)
+                changed = " · changed" if cur != defaults[n] else ""
+                with st.expander(f'{m["label"]} — {_fmt_val(n, cur)}{changed}', expanded=bool(q)):
+                    rng = "—" if m["lo"] is None else f'{_fmt_val(n, m["lo"])} to {_fmt_val(n, m["hi"])}'
+                    st.markdown(f'{prov_tag(n)} &nbsp; Default **{_fmt_val(n, defaults[n])}** · range {rng} · '
+                                f'current **{_fmt_val(n, cur)}** · code name `{n}`')
+                    st.markdown(f"**What it is.** {d['what']}")
+                    st.markdown(f"**How the model uses it.** {d['how']}")
+                    st.markdown(f"**Low vs. high values.** {d['range']}")
+                    st.markdown(f"**Evidence and default.** {d['evidence']}")
 
 # ---------------------------------------------------------------------------
 # Trade-offs

@@ -99,3 +99,14 @@ def test_metr_timeline_shortens_or_changes_risk(fit, actors):
     s = simulate(metr, actors, fit, "race", seed=0)
     assert s["leader_years"].shape == (300,)
     assert np.all(s["leader_years"] > 0)
+
+
+def test_every_setting_and_preset_is_explained():
+    from dataclasses import fields
+
+    from model.explanations import PARAM_DETAILS, PRESET_DETAILS
+    names = {f.name for f in fields(Params)}
+    assert names == set(PARAM_DETAILS), names ^ set(PARAM_DETAILS)
+    assert set(PRESETS) == set(PRESET_DETAILS)
+    for d in PARAM_DETAILS.values():
+        assert set(d) == {"what", "how", "range", "evidence"}

@@ -27,6 +27,7 @@ policy ends in catastrophe.
 
 - [Quick start](#quick-start)
 - [What the app shows](#what-the-app-shows)
+- [Scenario presets](#scenario-presets)
 - [How the model works](#how-the-model-works)
   - [1. Treaty history](#1-treaty-history-modeldatapy)
   - [2. Verification technology](#2-verification-technology)
@@ -77,6 +78,7 @@ and all charts recolour to match.
 | Tab | What you get |
 |---|---|
 | **Overview** | Cumulative catastrophe probability for each policy over time, and a risk-vs-benefit chart |
+| **Guide** | Plain-language explanation of every scenario preset and every setting: what it is, how the model uses it, what low and high values mean, and the evidence behind the default. Searchable; presets load with one click |
 | **Trade-offs** | Share of potential economic, health and science gains each policy realizes; discounted GDP; the "price of safety" |
 | **World map** | Animated, year-by-year map of each country's progress toward dangerous AI, chance of holding it, chance of running a covert program, risk contributed, and chance a catastrophe starts there |
 | **Countries** | Profile for each of 25 countries: published indicators, path to dangerous AI, risk contribution; editable table |
@@ -113,6 +115,119 @@ Every slider carries a provenance label:
 | World map (light theme) | Overview (dark theme) |
 |---|---|
 | ![World map, light](docs/images/world-map.png) | ![Overview, dark](docs/images/overview-dark.png) |
+
+---
+
+## Scenario presets
+
+Each preset starts from the defaults and changes only the settings listed. The app's **Guide** tab has the same
+explanations, plus a one-click *Load this preset* button and a detailed write-up of every individual setting.
+
+![Guide tab](docs/images/guide.png)
+
+### Balanced baseline
+
+**The default world: every setting at its middle-of-the-road value.** Nothing is pushed toward optimism or pessimism. Verification is IAEA-strength (2 on the 0–3 treaty scale), AI is treated as having nuclear-level strategic stakes, chip-level verification doubles the detection hazard once deployed, regulation slows frontier work to 70% of race speed, and the leading country reaches dangerous AI in 8 years if racing. Use it as the reference point: change one thing at a time from here and watch what moves.
+
+Changes: none.
+
+*What to look for:* How far apart the three policies are, and which settings the Sensitivity tab says matter most.
+
+### Weak ban (BWC-style, no verification)
+
+**A ban with no inspections, modelled on the Biological Weapons Convention.** The Biological Weapons Convention of 1972 had no verification mechanism, and the Soviet Union ran a vast secret bioweapons program under it for about 15 years before a defector exposed it. This preset sets verification to 0 (none) and lowers the chance that a caught violation is actually shut down to 30%. It asks: what if the world agrees to ban frontier AI but cannot or will not inspect anyone?
+
+Changes: Verification strength (0-3) `2.0` → `0.0`; Enforcement success after detection `0.5` → `0.3`.
+
+*What to look for:* Whether a ban without teeth still beats a race, and how often secret programs run undetected (Regimes tab).
+
+### Strong ban (chip tracking + inspections)
+
+**A ban with the strongest verification history has seen, plus extra AI-specific detection.** Verification is set to 3, the level of the INF and START treaties (intrusive on-site inspections and data exchange). AI detectability is doubled on top, reflecting chokepoints that weapons never had: a few chip factories, huge electricity and cooling needs visible from satellites. Enforcement succeeds 70% of the time, and allowed research under the ban is held to 8% of race speed. It asks: what is the best realistic case for a ban?
+
+Changes: Verification strength (0-3) `2.0` → `3.0`; AI detectability multiplier `1.0` → `2.0`; Enforcement success after detection `0.5` → `0.7`; Progress under a ban (fraction of race speed) `0.15` → `0.08`.
+
+*What to look for:* Whether better detection actually lowers risk. Detection also triggers collapses when enforcement fails.
+
+### Algorithmic efficiency undermines ban
+
+**Better algorithms make banned AI easier to build and harder to spot.** The compute needed to reach a given AI capability has halved roughly every 8 months (Epoch AI). If that continues, a compute-based ban gets steadily easier to evade: smaller, harder-to-detect training runs reach the same capability, and even legal small-scale research creeps toward the frontier. This preset halves AI detectability, lets compliant countries progress at 35% of race speed under the ban, and lets covert programs run at 80% of race speed.
+
+Changes: AI detectability multiplier `1.0` → `0.5`; Progress under a ban (fraction of race speed) `0.15` → `0.35`; Covert program speed (fraction of race speed) `0.5` → `0.8`.
+
+*What to look for:* Whether the ban still buys meaningful time when the thing it bans keeps getting cheaper.
+
+### Defense-dominant race (AI counters AI)
+
+**The optimistic case for racing: defensive AI stops most catastrophes.** This is the strongest version of the argument that the answer to dangerous AI is more AI: if several countries hold advanced systems, they can detect and counter each other's misuse or failures. Defensive AI prevents 80% of catastrophes whenever more than one country has dangerous AI, conflict risk between AI powers is very low, and racing only raises risk by half (not double). It asks: under what conditions is racing the safer path?
+
+Changes: Defensive AI effectiveness `0.3` → `0.8`; AI conflict risk per rival pair / year `0.0005` → `0.0001`; Risk multiplier when racing `2.0` → `1.5`.
+
+*What to look for:* Whether the race can beat the ban at all, and what the Race dynamics sweep shows about defensive AI.
+
+### Offense-dominant race
+
+**The pessimistic case for racing: attackers beat defenders.** The mirror image of the previous preset. Defensive AI prevents nothing, racing triples the risk of each system (safety corners cut under competition), and each pair of AI powers carries four times the default conflict risk. It reflects the worry, seen in cybersecurity and in FAR.AI's finding that attackers outpace defenders when both double their compute, that offense is easier than defense.
+
+Changes: Defensive AI effectiveness `0.3` → `0.0`; AI conflict risk per rival pair / year `0.0005` → `0.002`; Risk multiplier when racing `2.0` → `3.0`.
+
+*What to look for:* How much worse the race gets, and whether regulation or the ban changes much.
+
+### Verified regulation works (optimistic)
+
+**The best realistic case for licensing frontier AI with chip tracking.** Chip-level mechanisms triple the detection hazard and roll out within 3 years, 95% of frontier compute is tracked (smuggling is mostly stopped), fixed compute thresholds erode slowly (2% a year, because regulators update them), licensed AI is 60% less risky than normal (evaluations and audits work), and the legal path cuts the incentive to cheat to 40% of a ban's. It asks: if compute governance delivers what its advocates hope, how does regulation compare?
+
+Changes: Chip-level verification boost `2.0` → `3.0`; Years to deploy chip mechanisms fleet-wide `5.0` → `3.0`; Share of frontier compute that is tracked `0.8` → `0.95`; Yearly erosion of compute-threshold verification `0.04` → `0.02`; Risk multiplier for licensed dangerous AI `0.6` → `0.4`; Cheating incentive vs. a ban `0.6` → `0.4`.
+
+*What to look for:* The gap between regulation and the ban, and the 'price of safety' on the Trade-offs tab.
+
+### Regulation skeptic (smuggling, erosion, capture)
+
+**The worst realistic case for licensing: the hardware doesn't deliver and regulators are captured.** Chip mechanisms add only 30% to detection and take 10 years to roll out; only 60% of frontier compute is tracked (Epoch AI estimates roughly a third of China's AI compute was smuggled through 2025); thresholds erode 10% a year; verifying licensed use is much harder than verifying a ban (0.6); and licensed AI is slightly *riskier* than normal (1.1), because licences create false confidence or the regulator is captured by the companies it oversees.
+
+Changes: Chip-level verification boost `2.0` → `1.3`; Years to deploy chip mechanisms fleet-wide `5.0` → `10.0`; Share of frontier compute that is tracked `0.8` → `0.6`; Yearly erosion of compute-threshold verification `0.04` → `0.1`; Risk multiplier for licensed dangerous AI `0.6` → `1.1`; Verification difficulty vs. a ban `0.8` → `0.6`.
+
+*What to look for:* Whether regulation still beats the race, and whether it falls behind the ban.
+
+### Data-driven timeline (METR long-run trend)
+
+**Replaces the manual 'years to dangerous AI' with METR's measured progress since 2019.** Instead of guessing when dangerous AI arrives, the timeline is fitted to METR's measurements of how long a task (in human working time) frontier AI agents can complete on their own. Since 2019 that has doubled about every 6–7 months. The trend is extended until it reaches the dangerous-AI threshold (default: one work-year of autonomous work at 50% reliability). The threshold itself remains an assumption; see the Capability trend tab.
+
+Changes: Capability timeline `manual` → `metr`; METR data window `longrun` → `longrun`.
+
+*What to look for:* How much shorter the timeline is than the 8-year manual default, and how every policy's risk rises.
+
+### Fast timeline (METR recent trend)
+
+**Same as the data-driven timeline, but fitted only to 2025–2026 models, which improved faster.** METR's data shows progress speeding up: models from 2025 onward double their time horizon roughly every 4 months. Fitting only those models gives the shortest timeline in the app. It tests what happens if the recent acceleration is the new normal rather than a temporary burst.
+
+Changes: Capability timeline `manual` → `metr`; METR data window `longrun` → `recent`.
+
+*What to look for:* Whether any policy can act in time when dangerous AI may be only 1–2 years away.
+
+### AI benefits are large (Goldman-style)
+
+**AI raises world GDP by 7% at full deployment, mostly through frontier models.** Goldman Sachs Research estimated that generative AI could raise global GDP by about 7% over ten years of adoption. This preset uses that figure and assumes 80% of the economic gains need frontier models (only 20% come from narrow AI that would survive a ban). It makes the ban's economic cost as large as the published optimistic estimates allow.
+
+Changes: World GDP uplift at full deployment (%/yr) `3.0` → `7.0`; Share of economic gains from narrow AI `0.3` → `0.2`.
+
+*What to look for:* The 'price of safety' on the Trade-offs tab: how much GDP each percentage point of avoided risk costs.
+
+### AI benefits are modest (Acemoglu-style)
+
+**AI raises world GDP by only about 1%, following MIT economist Daron Acemoglu.** Acemoglu's analysis finds that AI is likely to raise total factor productivity by no more than about 0.7% over ten years, roughly a 1% GDP boost, because only a modest share of tasks will be profitably automated soon. With benefits this small, the economic cost of a ban or of regulation shrinks a lot.
+
+Changes: World GDP uplift at full deployment (%/yr) `3.0` → `1.0`.
+
+*What to look for:* How cheap safety becomes when AI's benefits are modest.
+
+### Low-risk world (AI less dangerous)
+
+**Advanced AI is far less dangerous and arrives later.** Base risk per dangerous-AI holder drops to a quarter of the default, conflict risk between AI powers to a fifth, and the leader needs 15 years instead of 8. This is closer to the view of superforecasters, who in the Forecasting Research Institute's tournament gave much lower odds of AI catastrophe than domain experts did.
+
+Changes: Annual catastrophe risk per dangerous-AI holder `0.002` → `0.0005`; AI conflict risk per rival pair / year `0.0005` → `0.0001`; Years to dangerous AI (leader, open race) `8.0` → `15.0`.
+
+*What to look for:* Whether the policies still differ meaningfully once risk is low, and whether benefits start to dominate.
 
 ---
 
@@ -320,7 +435,8 @@ where:
 Each pair of holders adds conflict risk $\chi \kappa_i \kappa_j$, multiplied by the regime factor while a regime holds.
 The annual probability of catastrophe in a future is
 
-$$p_{\text{cat}}(t) = 1 - \prod_i (1 - \pi_i) \prod_{i \lt j} (1 - \chi \kappa_i \kappa_j)
+$$
+p_{\text{cat}}(t) = 1 - \prod_i (1 - \pi_i) \prod_{i \lt j} (1 - \chi \kappa_i \kappa_j)
 $$
 
 A catastrophe ends that future. It is attributed to one country with probability proportional to that country's
@@ -587,6 +703,7 @@ model/
   game_theory.py               Quantal-response cheating rule; phase diagram
   simulation.py                Monte Carlo engine (ban / regulated / race); tornado; sweeps
   benefits.py                  Economy, health and science trade-offs
+  explanations.py              Long-form explanations of every preset and setting (Guide tab)
 data/                          Treaty, country and METR datasets (CSV)
 scripts/
   build_metr_data.py           Rebuild METR horizons from METR's public repo
@@ -622,5 +739,3 @@ sidebar, the assumptions table and the JSON export automatically. Then use it in
 Code: MIT (see `LICENSE`). The data in `data/` is compiled or derived from the third-party sources listed above and
 remains subject to their owners' terms. In particular, the METR-derived files come from METR's public repository;
 credit METR when you reuse them.
-
-Model and UI was built using assistance from Claude Opus 5.5
